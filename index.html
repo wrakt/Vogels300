@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f7a4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vogels 300">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>300 vogelsoorten in Nederland</title>
+<style>
+:root{--bg:#f6f8f6;--card:#fff;--fg:#1a2b22;--mut:#5d6b64;--acc:#1f7a4d;--acc2:#165c3a;--bd:#d5ddd8;--c0:#e3e8e5;--c1:#e0a82e;--c2:#1f7a4d;--blue:#2f6fa3;--red:#b3402f}
+@media(prefers-color-scheme:dark){:root{--bg:#101813;--card:#17201b;--fg:#e8f0eb;--mut:#9fb0a6;--acc:#4cc38a;--acc2:#7ad9a9;--bd:#33443b;--c0:#2b3830;--c1:#d9a02a;--c2:#4cc38a;--blue:#6aa8dd;--red:#e0806f}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.4;-webkit-text-size-adjust:100%;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-top:env(safe-area-inset-top)}
+#app{max-width:980px;margin:0 auto;padding:12px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+header{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:16px;margin:16px 0 6px}
+.sub{color:var(--mut);font-size:13px}
+.sub a,.det a,details a{color:var(--acc2)}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.big{font-size:28px;font-weight:700;color:var(--acc)}
+.bar{height:12px;background:var(--c0);border-radius:8px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mut)}
+.stats b{color:var(--fg)}
+nav{display:flex;gap:6px;margin:10px 0}
+button,select,input{font:inherit;color:var(--fg)}
+input,select,textarea{font-size:16px}
+nav button{flex:1 1 0;min-width:0;padding:10px 4px;border:1px solid var(--bd);background:var(--card);border-radius:10px;cursor:pointer;font-weight:600}
+nav button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.ms{display:flex;flex-wrap:wrap;gap:6px}
+.ms button{border:1px solid var(--bd);background:transparent;padding:8px 11px;border-radius:16px;cursor:pointer;font-size:13px}
+.ms button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ms button.now{border-color:var(--acc);font-weight:700}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.flt select,.flt input[type=search],.f input,.f select{padding:8px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+.flt input[type=search]{flex:1 1 100%}
+.flt select{flex:1 1 45%;min-width:0}
+.flt label{font-size:13px;display:flex;gap:6px;align-items:center;flex:1 1 100%}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+textarea{padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+details summary{cursor:pointer}
+ul.l{list-style:none;margin:0;padding:0}
+li.r{border-top:1px solid var(--bd);padding:9px 0;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+li.r:first-child{border-top:0}
+li.r.seen .nm b{text-decoration:line-through;color:var(--mut)}
+.ck input{width:28px;height:28px;accent-color:var(--acc);cursor:pointer}
+.nm{flex:1 1 170px;min-width:150px;background:none;border:0;text-align:left;cursor:pointer;padding:0}
+.nm b{display:block;font-size:15px}.nm small{color:var(--mut);font-size:12px}
+.yr{display:flex;gap:2px}
+.yr span{width:9px;height:20px;border-radius:2px;background:var(--c0)}
+.yr span.a1{background:var(--c1)}.yr span.a2{background:var(--c2)}.yr span.cur{outline:2px solid var(--fg);outline-offset:1px}
+.tg{display:flex;gap:4px;flex-wrap:wrap;flex:1 1 100%;margin-left:40px}
+.tag{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--c0)}
+.tag.g{background:var(--c2);color:#fff}.tag.o{background:var(--c1);color:#1a1a1a}.tag.b{background:var(--blue);color:#fff}.tag.r{background:var(--red);color:#fff}.tag.k{background:var(--acc);color:#fff}
+.tag.live{background:var(--red);color:#fff;font-weight:600}.tag.near{background:var(--blue);color:#fff}
+a.tag{color:var(--fg);text-decoration:underline}
+.det{flex:1 1 100%;margin-left:40px;font-size:13px;background:var(--bg);border-radius:10px;padding:10px;border:1px solid var(--bd)}
+.det .f{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.legend{font-size:12px;color:var(--mut);margin:8px 0 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px;vertical-align:middle}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;font-size:13px;padding:4px 0}
+.row .b{height:16px;background:var(--c0);border-radius:6px;overflow:hidden;position:relative}
+.row .b i{position:absolute;left:0;top:0;bottom:0;background:var(--c1)}
+.row .b i.u{background:var(--acc)}
+.row button{background:none;border:0;text-align:left;cursor:pointer;font-weight:600;padding:0}
+.btn{padding:9px 12px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;font-weight:600}
+.btn.sec{background:transparent;color:var(--acc2)}
+.btn.dng{border-color:var(--red);background:transparent;color:var(--red)}
+.btn.sm{padding:5px 9px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-top:1px solid var(--bd);text-align:left}
+td input{width:100%;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg)}
+.mb{display:flex;gap:3px;flex-wrap:wrap}
+.mb button{width:40px;padding:8px 0;border:1px solid var(--bd);background:var(--c0);border-radius:6px;cursor:pointer;font-size:12px}
+.mb button.a1{background:var(--c1);color:#1a1a1a}.mb button.a2{background:var(--c2);color:#fff}
+.empty{padding:16px;text-align:center;color:var(--mut)}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#top{position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.35);z-index:8;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent}
+#top.on{opacity:.92;transform:none;pointer-events:auto}
+#top:active{opacity:1;transform:scale(.94)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:#1a2b22;color:#fff;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:92vw;box-shadow:0 4px 16px rgba(0,0,0,.35);font-size:14px}
+#toast button{background:none;border:0;color:#7ad9a9;font-weight:700;cursor:pointer;font-size:15px;padding:6px 8px}
+@media(max-width:520px){h1{font-size:17px}header .sub{display:none}header .stats{font-size:12px;gap:2px 12px}.big{font-size:24px}header{padding:10px}nav button{font-size:13px;padding:10px 2px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button type="button" id="top" aria-label="Terug naar boven">↑</button>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+var M=['Jan','Feb','Mrt','Apr','Mei','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
+var MF=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+var GR={"GZ": "Zwanen & ganzen", "EE": "Eenden & zaagbekken", "HO": "Hoenderachtigen", "TR": "Trappen", "FU": "Futen", "DK": "Duikers", "SV": "Stormvogels", "JG": "Jan-van-gent & aalscholvers", "AL": "Alkachtigen", "JA": "Jagers", "RE": "Reigers & roerdompen", "OO": "Ooievaars, ibis & lepelaar", "FP": "Flamingo's & pelikanen", "RV": "Roofvogels", "VA": "Valken", "RA": "Rallen & kraanvogels", "PL": "Plevieren, kluten & scholekster", "VP": "Renvogel & vorkstaartplevieren", "ST": "Strandlopers & snippen", "RU": "Ruiters, grutto's & wulpen", "MS": "Meeuwen", "SN": "Sterns", "DU": "Duiven", "KS": "Koekoek", "UI": "Uilen", "GW": "Gierzwaluwen & nachtzwaluw", "IJ": "IJsvogel, bijeneter, scharrelaar & hop", "SP": "Spechten", "LP": "Leeuweriken", "ZW": "Zwaluwen", "PI": "Piepers & kwikstaarten", "OZ": "Overige zangvogels", "LI": "Lijsters", "VC": "Vliegenvangers & chats", "RZ": "Rietzangers & spotvogels", "GM": "Grasmussen", "BL": "Bladkoningen & fluiter", "GH": "Goudhaantjes", "MZ": "Mezen & staartmees", "BK": "Boomklever, boomkruipers & rotskruiper", "SM": "Spreeuwen", "VI": "Vinkachtigen", "GO": "Gorzen", "MU": "Mussen", "KK": "Kraaiachtigen", "KL": "Klauwieren", "AM": "Amerikaanse zangvogels"};
+var HAB=['akker','bos','duin','heide','kust','moeras','rivier','stad','wad','water','zee'];
+var HABN={akker:'Akkers & weiden',bos:'Bos',duin:'Duinen',heide:'Heide',kust:'Kust',moeras:'Moeras & riet',rivier:'Rivieren',stad:'Stad & dorp',wad:'Wad',water:'Meren & plassen',zee:'Zee'};
+var RARN=['','Algemeen','Vrij schaars','Zeldzaam','Dwaalgast'];
+var PRE={Y:'222222222222',W:'221000000122'};
+var RAW=`Brandgans|GZ|akker,kust|1|222222222222
+Casarca|GZ|water|2|222222222222
+Dwerggans|GZ|akker|4|110000000011
+Grauwe gans|GZ|water,akker|1|222222222222
+Kleine Canadese gans|GZ|akker,water|4|110000000011
+Kleine rietgans|GZ|akker,water|2|110000000211
+Kleine zwaan|GZ|akker,water|2|221000000122
+Knobbelzwaan|GZ|water,stad|1|222222222222
+Kolgans|GZ|akker,water|1|222100000122
+Roodhalsgans|GZ|akker|3|111000000011
+Ross' gans|GZ|akker|4|111000000011
+Rotgans|GZ|kust,wad|2|221000000122
+Sneeuwgans|GZ|akker,water|3|111111111111
+Taigarietgans|GZ|akker|3|110000000011
+Toendrarietgans|GZ|akker|1|210000000122
+Wilde zwaan|GZ|water,akker|3|111000000011
+Witbuikrotgans|GZ|kust,wad|3|110000000011|o
+Zwarte rotgans|GZ|kust,wad|4|110000000111
+Amerikaanse smient|EE|water|4|110000000011
+Amerikaanse tafeleend|EE|water|4|110000000011
+Amerikaanse wintertaling|EE|water|4|110000000011|o
+Amerikaanse zee-eend|EE|zee|4|110000000111
+Bergeend|EE|kust,water|1|222222222222
+Blauwvleugeltaling|EE|water|4|000111100000
+Brilduiker|EE|water,zee|1|221000000122
+Brileider|EE|zee,kust|4|110000000011
+Brilzee-eend|EE|zee|4|110000000011
+Bronskopeend|EE|water|4|110000000011
+Buffelkopeend|EE|water|4|110000000011
+Eider|EE|kust,wad,zee|1|222222222222
+Grote tafeleend|EE|water|4|110001000011
+Grote zaagbek|EE|water,rivier|2|221000000122
+Grote zee-eend|EE|zee,kust|2|221000000122
+Harlekijneend|EE|kust,zee|4|110000000011
+IJseend|EE|zee,kust|3|111000000011
+Kleine topper|EE|water|3|111000000011
+Koningseider|EE|zee,kust|4|110010000011
+Krakeend|EE|water|1|222222222222
+Krooneend|EE|water|3|111111111111
+Kuifeend|EE|water|1|222222222222
+Marmereend|EE|water|4|110000000011
+Middelste zaagbek|EE|kust,zee|2|221100000122
+Nonnetje|EE|water|2|221000000012
+Pijlstaart|EE|water,akker|2|221000000122
+Ringsnaveleend|EE|water|3|111000000011
+Siberische taling|EE|water,moeras|4|111010000011
+Slobeend|EE|water|1|222222222222
+Smient|EE|water,akker|1|221000000122
+Stellers eider|EE|zee,kust|4|110011000011
+Tafeleend|EE|water|1|222222222222
+Topper|EE|water|1|221000000122
+Wilde eend|EE|water,stad|1|222222222222
+Wintertaling|EE|water,moeras|1|222222222222
+Witkopeend|EE|water|4|111000000011
+Witoogeend|EE|water|3|111000000111
+Zomertaling|EE|water,moeras|2|001222221000
+Zwarte zee-eend|EE|zee,kust|1|222111111222
+Korhoen|HO|heide|4|011110000000
+Kwartel|HO|akker|3|000111111000
+Patrijs|HO|akker|2|222222222222
+Grote trap|TR|akker|4|110000000011
+Kleine trap|TR|akker|4|110000000011
+Dikbekfuut|FU|water|4|001110000000
+Dodaars|FU|water|1|222222222222
+Fuut|FU|water|1|222222222222
+Geoorde fuut|FU|water|2|001222222100
+Kuifduiker|FU|water,zee|2|221000000122
+Roodhalsfuut|FU|water,kust|3|111000000111
+Geelsnavelduiker|DK|zee,kust|4|110000000011
+IJsduiker|DK|zee,water|4|110000000011
+Pacifische parelduiker|DK|zee|4|110000000011
+Parelduiker|DK|zee,kust|3|111000000111
+Roodkeelduiker|DK|zee,kust|2|221000000122
+Grauwe pijlstormvogel|SV|zee|3|000000111110
+Grote pijlstormvogel|SV|zee|4|000000001110
+Mediterrane pijlstormvogel|SV|zee|4|000001110000
+Noordse pijlstormvogel|SV|zee|3|000011111110
+Noordse stormvogel|SV|zee|1|222222222222
+Stormvogeltje|SV|zee|3|000000011110
+Vaal stormvogeltje|SV|zee|4|000000001110
+Aalscholver|JG|water,kust|1|222222222222
+Dwergaalscholver|JG|water|4|110000010011
+Jan-van-gent|JG|zee,kust|1|222111122222
+Kuifaalscholver|JG|kust|4|110000000011
+Alk|AL|zee|2|221000000122
+Kleine alk|AL|zee|3|111000000011
+Kortbekzeekoet|AL|zee|4|110000100011
+Papegaaiduiker|AL|zee|4|110000000011
+Zeekoet|AL|zee|2|221000000122
+Zwarte zeekoet|AL|zee,kust|3|110000000111
+Grote jager|JA|zee|3|000001111110
+Kleine jager|JA|zee|3|000001111100
+Kleinste jager|JA|zee|4|000000111100
+Middelste jager|JA|zee|3|000000111110
+Blauwe reiger|RE|water,akker,stad|1|222222222222
+Groene reiger|RE|moeras|4|001111000000
+Grote zilverreiger|RE|water,akker,moeras|1|222222222222
+Kleine zilverreiger|RE|water,moeras|1|222222222222
+Koereiger|RE|akker|3|111111111111
+Kwak|RE|moeras,water|3|000111111000
+Purperreiger|RE|moeras|2|000122221100
+Ralreiger|RE|moeras|4|000011110000
+Roerdomp|RE|moeras|2|222111111222
+Woudaap|RE|moeras|4|000011110000
+Lepelaar|OO|moeras,kust,water|2|001222222210
+Ooievaar|OO|akker,moeras|1|222222222222
+Zwarte ibis|OO|moeras|4|000011110000
+Zwarte ooievaar|OO|bos,moeras|3|001111111100
+Flamingo|FP|water,kust|3|111111111111
+Roze pelikaan|FP|water|4|000000001111
+Aasgier|RV|akker|4|001110000000
+Arendbuizerd|RV|akker|4|000000001110
+Bastaardarend|RV|akker|4|001110001000
+Blauwe kiekendief|RV|akker,heide|2|222110000122
+Bruine kiekendief|RV|moeras|2|111222222211
+Buizerd|RV|akker,bos|1|222222222222
+Dwergarend|RV|akker|4|000011100000
+Grauwe kiekendief|RV|akker|3|000111111100
+Grijze wouw|RV|akker|4|001110000010
+Havik|RV|bos|2|222222222222
+Havikarend|RV|akker|4|000000001110
+Keizerarend|RV|akker|4|000000001110
+Monniksgier|RV|akker|4|000001110000
+Rode wouw|RV|akker|3|111111111111
+Ruigpootbuizerd|RV|akker,duin|2|221000000122
+Schreeuwarend|RV|bos|4|110000000011
+Slangenarend|RV|heide,bos|4|000011110000
+Sperwer|RV|bos,stad|1|222222222222
+Steenarend|RV|akker|4|111000000011
+Steppearend|RV|akker|4|110000000011
+Steppekiekendief|RV|akker|4|000011111100
+Vale gier|RV|akker|4|000011110000
+Visarend|RV|water|2|001122222210
+Wespendief|RV|bos|2|000122222100
+Zeearend|RV|moeras,water|2|222222222222
+Zwarte wouw|RV|akker|3|001111110000
+Boomvalk|VA|heide,moeras|2|000122222210
+Giervalk|VA|kust,akker|4|110000000011
+Roodpootvalk|VA|akker,moeras|3|000011111100
+Slechtvalk|VA|stad,kust,water|2|222222222222
+Smelleken|VA|akker,duin|2|221000000122
+Torenvalk|VA|akker,stad|1|222222222222
+Canadese kraanvogel|RA|akker|4|000000001110
+Klein waterhoen|RA|moeras|3|000111111000
+Kleinst waterhoen|RA|moeras|4|000111100000
+Kraanvogel|RA|akker,moeras|2|011100001221
+Kwartelkoning|RA|akker|3|000111111000
+Meerkoet|RA|water|1|222222222222
+Porseleinhoen|RA|moeras|3|000111111000
+Purperkoet|RA|moeras|4|110000000011
+Waterhoen|RA|water|1|222222222222
+Waterral|RA|moeras|2|222111111222
+Amerikaanse goudplevier|PL|akker,wad|4|000000011100
+Aziatische goudplevier|PL|akker,wad|4|000000111100
+Bontbekplevier|PL|kust,wad|2|112222222211
+Goudplevier|PL|akker,wad|2|221100000222
+Griel|PL|duin,akker|4|000011110000
+Grijskopkievit|PL|water|4|000001110000
+Indische kievit|PL|water|4|000001110000
+Kaspische plevier|PL|kust|4|000000001110
+Kievit|PL|akker|1|222222222222
+Killdeerplevier|PL|akker|4|001110000000
+Kleine plevier|PL|rivier,water|2|001222222100
+Kluut|PL|kust,wad|1|112222222211
+Morinelplevier|PL|akker,duin|4|000000111000
+Scholekster|PL|wad,kust,akker|1|222222222222
+Steltkluut|PL|kust,water|3|000111111000
+Steppekievit|PL|akker|4|000001011100
+Steppeplevier|PL|kust,akker|4|000000111100
+Strandplevier|PL|kust,duin|2|112222222211
+Witstaartkievit|PL|water|4|110000000011
+Woestijnplevier|PL|kust|4|000011100000
+Zilverplevier|PL|wad,kust|1|222211111222
+Oosterse vorkstaartplevier|VP|water|4|000000111100
+Renvogel|VP|akker|4|000000001110
+Steppevorkstaartplevier|VP|akker|4|000001111100
+Vorkstaartplevier|VP|water|4|000111100010
+Alaskastrandloper|ST|water|4|000000111100
+Bairds strandloper|ST|water|4|000000011100
+Blonde ruiter|ST|akker,water|4|000001011100
+Bokje|ST|moeras|4|111000000111
+Bonapartes strandloper|ST|water|4|000000111100
+Bonte strandloper|ST|wad,kust|1|222222222222
+Breedbekstrandloper|ST|water,kust|4|000011110000
+Drieteenstrandloper|ST|kust|1|222221112222
+Gestreepte strandloper|ST|water|3|000000011100
+Grauwe franjepoot|ST|zee|4|000000011100
+Grijze strandloper|ST|water|4|000000111100
+Grote franjepoot|ST|water|4|000000111100
+Grote grijze snip|ST|wad,water|4|000000111100
+Grote kanoet|ST|wad|4|000000001110
+Houtsnip|ST|bos|2|222112111222
+Kanoet|ST|wad,kust|1|222111111222
+Kemphaan|ST|akker,water|2|011222222210
+Kleine strandloper|ST|water,wad|2|000001222110
+Krombekstrandloper|ST|wad,water|2|000001222100
+Paarse strandloper|ST|kust|3|111100000111
+Poelsnip|ST|moeras,kust|3|111000000111
+Roodkeelstrandloper|ST|water|4|000111100000
+Rosse franjepoot|ST|zee|4|000001100000
+Siberische strandloper|ST|water|4|000000011100
+Steenloper|ST|kust|1|222222222222
+Steltstrandloper|ST|water|4|000010111100
+Taigastrandloper|ST|water|4|000000001110
+Temmincks strandloper|ST|water|3|000111110000
+Watersnip|ST|moeras,akker|2|222221122222
+Amerikaanse bosruiter|RU|water|4|001110000000
+Amerikaanse oeverloper|RU|water|4|100000111100
+Bartrams ruiter|RU|akker|4|000000001110
+Bosruiter|RU|water|2|001222222100
+Groenpootruiter|RU|water|2|001122222210
+Grote geelpootruiter|RU|water|4|000111100000
+Grutto|RU|akker|1|012222222110
+Kleine geelpootruiter|RU|water|4|000000011100
+Kleine regenwulp|RU|akker|4|000000001111
+Oeverloper|RU|rivier,water|2|000122222100
+Poelruiter|RU|water,moeras|3|001110111100
+Regenwulp|RU|wad,kust|2|000122222100
+Rosse grutto|RU|wad,kust|1|221111222222
+Terekruiter|RU|water|4|000011110000
+Tureluur|RU|akker,kust|1|222222222222
+Witgat|RU|water,bos|1|112222222211
+Wulp|RU|wad,akker,heide|1|222222222222
+Zwarte ruiter|RU|water|2|001122222110
+Drieteenmeeuw|MS|zee,kust|2|222111111222
+Dunbekmeeuw|MS|kust|4|001110000000
+Dwergmeeuw|MS|water,zee|2|111222222211
+Franklins meeuw|MS|water|4|000111100000
+Geelpootmeeuw|MS|kust|2|111222222211
+Grote burgemeester|MS|kust,zee|3|111000000111
+Grote mantelmeeuw|MS|kust,zee|1|222222222222
+Ivoormeeuw|MS|kust|4|110000000001
+Kleine burgemeester|MS|kust|4|111000000011
+Kleine kokmeeuw|MS|water|4|000000111100
+Kleine mantelmeeuw|MS|kust,water|1|112222222111
+Kokmeeuw|MS|water,akker,stad|1|222222222222
+Lachmeeuw|MS|kust|4|000011110000
+Pontische meeuw|MS|water,kust|3|111111111111
+Ringsnavelmeeuw|MS|water|4|110000100011
+Ross' meeuw|MS|kust|4|110000000011
+Stormmeeuw|MS|kust,akker|1|222222222222
+Vorkstaartmeeuw|MS|kust|4|000000011100
+Zilvermeeuw|MS|kust,stad|1|222222222222
+Zwartkopmeeuw|MS|kust,akker|1|222222222222
+Brilstern|SN|kust|4|000001110000
+Dougalls stern|SN|kust|4|000001111000
+Dwergstern|SN|kust|2|000122221000
+Forsters stern|SN|kust|4|110100000011
+Grote stern|SN|kust|1|001222222210
+Lachstern|SN|kust,water|3|000111111000
+Noordse stern|SN|kust|2|000122222100
+Reuzenstern|SN|kust|3|000111111100
+Visdief|SN|kust,water|1|000122222100
+Witvleugelstern|SN|moeras|3|000011111000
+Witwangstern|SN|moeras,water|3|000111111000
+Zwarte stern|SN|water,moeras|2|000122222100
+Holenduif|DU|akker,bos|1|222222222222
+Houtduif|DU|bos,stad|1|222222222222
+Oosterse tortel|DU|stad,bos|4|110000000011
+Turkse tortel|DU|stad|1|222222222222
+Zomertortel|DU|akker,bos|3|000111111000
+Koekoek|KS|moeras,heide|2|000122211000
+Kuifkoekoek|KS|akker|4|001110000000
+Bosuil|UI|bos|1|222222222222
+Dwergooruil|UI|bos|4|000011100000
+Dwerguil|UI|bos|4|110000000011
+Kerkuil|UI|akker,stad|2|222222222222
+Oehoe|UI|bos|3|111111111111
+Ransuil|UI|bos,stad|2|222111111222
+Ruigpootuil|UI|bos|4|110000000011
+Sneeuwuil|UI|duin,akker|4|110000000011
+Sperweruil|UI|akker,bos|4|000000001111
+Steenuil|UI|akker,stad|2|222222222222
+Velduil|UI|akker,duin|3|111100000111
+Alpengierzwaluw|GW|stad|4|000111100000
+Gierzwaluw|GW|stad|1|000012222100
+Huisgierzwaluw|GW|stad|4|001110000000
+Nachtzwaluw|GW|heide|2|000012222100
+Vale gierzwaluw|GW|stad,kust|4|000000001110
+Bijeneter|IJ|duin|4|000011110000
+Groene bijeneter|IJ|akker|4|000001110000
+Hop|IJ|akker|4|000111100000
+IJsvogel|IJ|water|2|222222222222
+Scharrelaar|IJ|akker|4|000011110000
+Draaihals|SP|bos,heide|3|000111100110
+Grijskopspecht|SP|bos|4|111111111111
+Groene specht|SP|bos,stad|1|222222222222
+Grote bonte specht|SP|bos,stad|1|222222222222
+Kleine bonte specht|SP|bos|2|222222222222
+Middelste bonte specht|SP|bos|3|111111111111
+Zwarte specht|SP|bos|2|222222222222
+Boomleeuwerik|LP|heide|2|112222222211
+Kalanderleeuwerik|LP|akker|4|001110000000
+Kortteenleeuwerik|LP|duin|4|000011100000
+Kuifleeuwerik|LP|akker|4|111111111111
+Strandleeuwerik|LP|kust,duin|2|221000000122
+Veldleeuwerik|LP|akker,duin|1|222222222222
+Boerenzwaluw|ZW|akker,stad|1|001222222210
+Huiszwaluw|ZW|stad|1|000122222100
+Oeverzwaluw|ZW|water|1|001222222100
+Roodstuitzwaluw|ZW|kust|4|000011100000
+Rotszwaluw|ZW|kust|4|001110000000
+Boompieper|PI|bos,heide|1|000122221000
+Citroenkwikstaart|PI|water|4|000011110000
+Duinpieper|PI|duin|4|000011110000
+Gele kwikstaart|PI|akker|1|001222222210
+Graspieper|PI|akker|1|222222222222
+Grote gele kwikstaart|PI|rivier,water|2|222222222222
+Grote pieper|PI|akker,duin|4|000000001110
+Mongoolse pieper|PI|akker|4|000000001110
+Oeverpieper|PI|kust|2|221000000122
+Oostelijke gele kwikstaart|PI|akker|4|000000001110
+Roodkeelpieper|PI|akker|3|000011001110
+Siberische boompieper|PI|bos,duin|3|000000001110
+Siberische waterpieper|PI|water|4|110000000011
+Waterpieper|PI|akker,water|2|221100000122
+Witte kwikstaart|PI|stad,akker|1|222222222222
+Alpenheggenmus|OZ|kust|4|110000000011
+Baardman|OZ|moeras|2|222222222222
+Bergheggenmus|OZ|bos|4|000000001110
+Heggenmus|OZ|stad,bos|1|222222222222
+Pestvogel|OZ|stad|3|111000000011
+Waterspreeuw|OZ|rivier|4|110000000011
+Wielewaal|OZ|bos|2|000012221000
+Winterkoning|OZ|bos,stad|1|222222222222
+Beflijster|LI|bos,akker|3|001100001110
+Blauwe rotslijster|LI|duin|4|000011110000
+Bruine lijster|LI|bos,akker|4|000000001111
+Goudlijster|LI|bos|4|000000001110
+Grote lijster|LI|bos|1|222222222222
+Koperwiek|LI|akker,bos|1|221000000122
+Kramsvogel|LI|akker,stad|1|221000000122
+Merel|LI|stad,bos|1|222222222222
+Rode rotslijster|LI|duin|4|001110000000
+Roodborstlijster|LI|stad|4|001110000000
+Vale lijster|LI|bos|4|000000001110
+Zanglijster|LI|bos,stad|1|222222222222
+Zwartkeellijster|LI|bos|4|110000000011
+Aziatische roodborsttapuit|VC|akker,duin|3|000000001110
+Blauwborst|VC|moeras|1|001222211100
+Blauwstaart|VC|bos|4|000000001110
+Bonte tapuit|VC|duin|4|001110000010
+Bonte vliegenvanger|VC|bos|1|000122221000
+Gekraagde roodstaart|VC|bos|1|000122222100
+Grauwe vliegenvanger|VC|bos,stad|1|000012222100
+Izabeltapuit|VC|duin,akker|4|000011001100
+Kleine vliegenvanger|VC|bos|3|000000001110
+Nachtegaal|VC|bos|1|000122211000
+Noordse nachtegaal|VC|bos|4|001111000000
+Oostelijke blonde tapuit|VC|duin|4|001111000000
+Paapje|VC|akker,heide|2|000122222100
+Perzische roodborst|VC|bos|4|001111000010
+Roetvliegenvanger|VC|bos|4|000000001110
+Roodborst|VC|bos,stad|1|222222222222
+Roodborsttapuit|VC|heide|1|222222222222
+Roodkeelnachtegaal|VC|bos|4|101110000000
+Rosse waaierstaart|VC|bos|4|000000001110
+Seebohms tapuit|VC|duin|4|001110000000
+Tapuit|VC|duin,kust|2|001222222110
+Westelijke blonde tapuit|VC|duin|4|000000001110
+Withalsvliegenvanger|VC|bos|4|001111000000
+Woestijntapuit|VC|duin|4|000100001111
+Zwarte roodstaart|VC|stad,kust|1|222222222222
+Bosrietzanger|RZ|moeras|1|000012222100
+Cetti's zanger|RZ|moeras|2|222222222222
+Graszanger|RZ|moeras|4|000001110000
+Grote karekiet|RZ|moeras|2|000122222100
+Grote vale spotvogel|RZ|bos|4|000000001110
+Kleine karekiet|RZ|moeras|1|000122222100
+Kleine spotvogel|RZ|bos|4|000000001110
+Kleine sprinkhaanzanger|RZ|moeras|4|000000001110
+Krekelzanger|RZ|moeras|4|001110000000
+Oostelijke vale spotvogel|RZ|bos|4|000000001111
+Orpheusspotvogel|RZ|bos|4|000011100000
+Rietzanger|RZ|moeras|1|000122222100
+Snor|RZ|moeras|1|000122221000
+Spotvogel|RZ|bos,stad|1|000012222100
+Sprinkhaanzanger|RZ|moeras|2|000122222100
+Struikrietzanger|RZ|moeras|4|000001110000
+Veldrietzanger|RZ|moeras|4|000011100000
+Waterrietzanger|RZ|moeras|4|000000111100
+Zwartkoprietzanger|RZ|moeras|4|001110000000
+Afrikaanse woestijngrasmus|GM|heide|4|000000000110
+Balkanbaardgrasmus|GM|bos|4|001110000000
+Braamsluiper|GM|akker|1|000122222100
+Grasmus|GM|akker|1|000122222100
+Kleine zwartkop|GM|bos|4|001110000000
+Provençaalse grasmus|GM|heide|4|000000001111
+Sardijnse grasmus|GM|heide|4|001110000000
+Sperwergrasmus|GM|bos|4|000011100000
+Tuinfluiter|GM|bos,stad|1|000122222100
+Westelijke baardgrasmus|GM|bos|4|001110000100
+Westelijke orpheusgrasmus|GM|bos|4|000000001110
+Woestijngrasmus|GM|heide|4|000000000110
+Zwartkop|GM|bos,stad|1|111222222211
+Balkanbergfluiter|BL|bos|4|001110000000
+Bergfluiter|BL|bos|4|001111000000
+Bladkoning|BL|bos,stad|2|000000012210
+Bruine boszanger|BL|bos|3|000000001111
+Fitis|BL|bos,heide|1|000122222100
+Fluiter|BL|bos|2|000122221000
+Grauwe fitis|BL|bos|3|000000001110
+Groene fitis|BL|bos|4|000001110000
+Humes bladkoning|BL|bos|4|000000001110
+Iberische tjiftjaf|BL|bos|4|000111100000
+Kroonboszanger|BL|bos|4|000000001110
+Noordse boszanger|BL|bos|4|000000001110
+Pallas' boszanger|BL|bos|4|000000001110
+Raddes boszanger|BL|bos|4|000000001110
+Siberische tjiftjaf|BL|bos|4|110000001111|o
+Swinhoes boszanger|BL|bos|4|000000001111
+Tjiftjaf|BL|bos,stad|1|112222222211
+Goudhaan|GH|bos,stad|1|222222222222
+Vuurgoudhaan|GH|bos,duin|2|221111111122
+Buidelmees|MZ|moeras|3|001100001110
+Glanskop|MZ|bos|2|222222222222
+Koolmees|MZ|stad,bos|1|222222222222
+Kuifmees|MZ|bos|2|222222222222
+Matkop|MZ|bos|2|222222222222
+Pimpelmees|MZ|stad,bos|1|222222222222
+Staartmees|MZ|bos,stad|1|222222222222
+Zwarte mees|MZ|bos|1|222222222222
+Boomklever|BK|bos|1|222222222222
+Boomkruiper|BK|bos|1|222222222222
+Rotskruiper|BK|bos|4|000000001111
+Taigaboomkruiper|BK|bos|4|111111111111
+Daurische spreeuw|SM|stad|4|000000001110
+Roze spreeuw|SM|stad|4|000011110000
+Spreeuw|SM|stad,akker|1|222222222222
+Afrikaanse vink|VI|bos|4|001110000000
+Appelvink|VI|bos|2|222222222222
+Barmsijs|VI|bos|2|221000000122
+Europese kanarie|VI|stad|3|001110000100
+Frater|VI|bos,akker|2|221100000122
+Goudvink|VI|bos,stad|2|222222222222
+Groenling|VI|stad|1|222222222222
+Grote kruisbek|VI|bos|3|000000001111
+Haakbek|VI|bos|4|000000001111
+Keep|VI|bos|2|221000000122
+Kneu|VI|heide,akker|1|222222222222
+Kruisbek|VI|bos|3|111111111111
+Putter|VI|stad|1|222222222222
+Roodmus|VI|duin|4|000011110000
+Sijs|VI|bos,stad|1|222222222222
+Vink|VI|bos,stad|1|222222222222
+Witbandkruisbek|VI|bos|4|110000000011
+Woestijnvink|VI|duin|4|001110000000
+Bosgors|GO|bos|4|000000001110
+Bruinkeelortolaan|GO|akker|4|001110000000
+Bruinkopgors|GO|akker|4|001111000000
+Cirlgors|GO|akker|4|110000000011
+Dwerggors|GO|akker|4|000000011100
+Geelbrauwgors|GO|akker|4|000000001110
+Geelgors|GO|akker|1|222222222222
+Grauwe gors|GO|akker|4|001111000001
+IJsgors|GO|kust,duin|3|111000000111
+Maskergors|GO|akker|4|110000000011
+Ortolaan|GO|akker|4|000011110000
+Rietgors|GO|moeras|1|222222222222
+Sneeuwgors|GO|kust,duin|2|221000000122
+Wilgengors|GO|akker|4|000000001110
+Witkopgors|GO|akker|4|000000001111
+Zwartkopgors|GO|akker|4|001110000000
+Huismus|MU|stad|1|222222222222
+Ringmus|MU|akker,stad|1|222222222222
+Spaanse mus|MU|stad|4|001110000000
+Bonte kraai|KK|kust|3|111000000111|o
+Daurische kauw|KK|stad|4|001110000000
+Ekster|KK|stad|1|222222222222
+Gaai|KK|bos|1|222222222222
+Kauw|KK|stad|1|222222222222
+Notenkraker|KK|bos|4|000000001110
+Raaf|KK|bos,heide|2|222222222222
+Roek|KK|akker|1|222222222222
+Zwarte kraai|KK|akker,stad|1|222222222222
+Bruine klauwier|KL|heide|4|010000001110
+Daurische klauwier|KL|heide|4|000000001111
+Grauwe klauwier|KL|heide,akker|2|000012222100
+Klapekster|KL|heide|2|221100000112
+Kleine klapekster|KL|akker|4|000001110000
+Langstaartklauwier|KL|heide|4|000000000110
+Roodkopklauwier|KL|heide|4|000011100000
+Turkestaanse klauwier|KL|heide|4|000010001110
+Baltimoretroepiaal|AM|stad|4|111100000011
+Geelstuitzanger|AM|bos|4|000000001110
+Grijze junco|AM|stad|4|110010000011
+Indigogors|AM|akker|4|001111000000
+Noordse waterlijster|AM|water|4|000000001110
+Roodoogvireo|AM|bos|4|000000001110
+Spotlijster|AM|stad|4|000000001110
+Witkeelgors|AM|stad|4|000000001110
+Zanggors|AM|stad|4|110000000011
+Zwartkopzanger|AM|bos|4|000000001110`;
+var BASE=RAW.trim().split('\n').map(function(l){var p=l.split('|');return{n:p[0],g:p[1],h:p[2].split(','),z:+p[3],m:(PRE[p[4]]||p[4]).split('').map(Number),o:p[5]==='o'}});
+
+var KEY='vogels300-nl-v1';
+var store={};
+try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){store={}}
+ensure();
+/* namen die in een eerdere versie anders heetten: waarnemingen meenemen */
+(function(){
+  var REN={'Goudhaantje':'Goudhaan','Vuurgoudhaantje':'Vuurgoudhaan','Dwergvliegenvanger':'Kleine vliegenvanger','Citroensijs':null,'Lapland gors':'IJsgors','Rietgans':'Toendrarietgans','Grote barmsijs':'Barmsijs','Moerasruiter':'Poelruiter','Zwartkeelduiker':'Parelduiker','Dikbekplevier':null,'Siberische meeuw':null,'Kleine zwartkopmeeuw':null,'Zwartkeeltapuit':null};
+  Object.keys(store.years).forEach(function(y){var s=store.years[y]||{};Object.keys(REN).forEach(function(o){if(s[o]){if(REN[o]&&!s[REN[o]])s[REN[o]]=s[o];delete s[o]}})});
+})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+
+var now=new Date(),NY=now.getFullYear(),NM=now.getMonth();
+var year=store.year||(NM===11?NY+1:NY);
+var V={keep:{},liveOnly:false,tab:'soorten',month:(year===NY?NM:0),q:'',gr:'',hab:'',only:true,short:false,rar:'0',sort:'urg',open:null};
+var NS={n:'',g:'LI',h:'bos',z:2,m:[0,0,0,0,0,0,0,0,0,0,0,0]};
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function all(){return BASE.concat(store.custom)}
+function seen(){store.years[year]=store.years[year]||{};return store.years[year]}
+function win(m){var n=0;for(var i=0;i<12;i++)if(+m[i]>0)n++;return n}
+function best(m){return Math.max.apply(null,m)}
+function ranges(arr,pred){var idx=[];arr.forEach(function(v,i){if(pred(v))idx.push(i)});if(!idx.length)return '–';if(idx.length===12)return 'hele jaar';var set={};idx.forEach(function(i){set[i]=1});var out=[];idx.forEach(function(s){if(!set[(s+11)%12]){var e=s;while(set[(e+1)%12])e=(e+1)%12;out.push(s===e?M[s]:M[s]+'–'+M[e])}});return out.join(', ')}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function defDate(){return year===NY?today():year+'-01-01'}
+function startM(){return year===NY?NM:0}
+function counts(){var s=seen(),c=0;all().forEach(function(x){if(s[x.n])c++});return c}
+
+/* ---------- live-waarnemingen (Waarneming.nl: recent-rarities) ---------- */
+var FEED='https://waarneming.nl/recent-rarities/feed/';
+var DEFAULT_PROXY='https://yellow-cloud-c430.wrakt.workers.dev';
+var PROV={DR:'Drenthe',FL:'Flevoland',FR:'Friesland',GE:'Gelderland',GR:'Groningen',LI:'Limburg',NB:'Noord-Brabant',NH:'Noord-Holland',OV:'Overijssel',UT:'Utrecht',ZL:'Zeeland',ZH:'Zuid-Holland'};
+var LIVE_DAYS=7;
+var ALIAS={'zwartbuikrotgans':'rotgans'};
+var LM=null,liveBusy=false;
+
+function ensure(){
+  store.years=store.years||{};store.custom=store.custom||[];store.goal=store.goal||300;store.live=store.live||{};
+  var L=store.live;if(L.on===undefined)L.on=true;
+  L.prov=L.prov||'NB';L.proxy=L.proxy||'';L.items=L.items||[];L.ts=L.ts||0;L.err=L.err||'';L.tried=L.tried||0;L.src=L.src||''}
+function nrm(s){return String(s||'').toLowerCase().replace(/[\u2019`\u00b4]/g,"'").replace(/\s+/g,' ').trim()}
+function cleanName(s){var k=nrm(s).replace(/\s+ssp\.?\b.*$/,'').replace(/\s*\(.*\)\s*$/,'').trim();return ALIAS[k]||k}
+function ageDays(d){var t=Date.parse(d);if(isNaN(t))return 99;return Math.max(0,Math.floor((Date.now()-t)/864e5))}
+function ageTxt(n){return n<=0?'vandaag':n===1?'gisteren':n+' dgn geleden'}
+function whenTxt(ts){try{return new Date(ts).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function provs(loc){return String(loc||'').match(/\b(?:DR|FL|FR|GE|GR|LI|NB|NH|OV|UT|ZL|ZH)\b/g)||[]}
+
+/* regels als "2026-12-25: Klapekster - Lanius excubitor Zeldzaamheid: zeldzaam Locatie: ... (UT)" */
+function parseText(t){
+  var out=[];
+  String(t).split(/(?=\b\d{4}-\d{2}-\d{2}:\s)/).forEach(function(p){
+    var m=p.match(/^(\d{4}-\d{2}-\d{2}):\s*(.+?)\s+-\s+[A-Z][A-Za-z\u00eb\u00ef]+(?:\s+[a-z][a-z-]+)+/);
+    if(!m)return;
+    var l=p.match(/Locatie:\s*(.+?)(?=\s+(?:Notities:|foto|geluiden|Zeldzaamheid:)|$)/),z=p.match(/Zeldzaamheid:\s*(zeer zeldzaam|zeldzaam)/i);
+    out.push({name:m[2].trim(),d:m[1],loc:l?l[1].trim():'',z:z?z[1].toLowerCase():'',link:''})});
+  return out}
+function xt(el,tag){var n=el.getElementsByTagName(tag)[0];return n?n.textContent:''}
+/* RSS (<item>) of Atom (<entry>) */
+function parseXml(s){
+  var doc;try{doc=new DOMParser().parseFromString(s,'text/xml')}catch(e){return null}
+  if(!doc||doc.getElementsByTagName('parsererror').length)return null;
+  var nodes=[].slice.call(doc.getElementsByTagName('item'));
+  if(!nodes.length)nodes=[].slice.call(doc.getElementsByTagName('entry'));
+  if(!nodes.length)return null;
+  var out=[];
+  nodes.forEach(function(it){
+    var title=xt(it,'title').trim(),link=xt(it,'link').trim();
+    if(!link){var le=it.getElementsByTagName('link')[0];link=le?(le.getAttribute('href')||''):''}
+    var raw=xt(it,'description')||xt(it,'summary')||xt(it,'content'),body=raw;
+    try{body=new DOMParser().parseFromString(raw.replace(/<(?:br|\/p|\/div|\/li|\/tr|\/td)[^>]*>/gi,' '),'text/html').body.textContent||raw}catch(e){}
+    var when=xt(it,'pubDate')||xt(it,'updated')||xt(it,'published')||xt(it,'dc:date')||xt(it,'date'),full=title;
+    if(!/^\d{4}-\d{2}-\d{2}:/.test(title)){var dt=new Date(when);if(!isNaN(dt))full=dt.toISOString().slice(0,10)+': '+title}
+    var r=parseText(full+' '+body.replace(/\s+/g,' '))[0];
+    if(!r){
+      var nm=title.replace(/^\d{4}-\d{2}-\d{2}:\s*/,'').split(/\s+-\s+/)[0].trim(),dm=full.match(/^\d{4}-\d{2}-\d{2}/);
+      if(!nm||!dm)return;
+      r={name:nm,d:dm[0],loc:'',z:'',link:''}}
+    r.link=link;out.push(r)});
+  return out}
+/* een gewone webpagina (bijv. de pagina in plaats van RSS) */
+function parseHtml(s){
+  var doc;try{doc=new DOMParser().parseFromString(s,'text/html')}catch(e){return null}
+  var links=[].slice.call(doc.querySelectorAll('a[href]')).map(function(a){return{t:nrm(a.textContent),h:a.getAttribute('href')}});
+  var txt=(doc.body?doc.body.innerText||doc.body.textContent:'').replace(/\s+/g,' ');
+  var items=parseText(txt);
+  items.forEach(function(it){
+    var k=nrm(it.name),a=links.filter(function(l){return l.t&&l.t.indexOf(k)>=0&&/observation|species|waarneming/i.test(l.h)})[0];
+    try{it.link=a?new URL(a.h,'https://waarneming.nl').href:FEED}catch(e){it.link=FEED}});
+  return items}
+function parseAny(t){
+  var s=String(t);
+  if(/^\s*<(?:!doctype html|html)/i.test(s))return parseHtml(s);
+  return (/^\s*</.test(s)?parseXml(s):null)||parseText(s)}
+
+/* soort (uit mijn lijst) -> recente meldingen */
+function liveMap(){
+  if(LM)return LM;
+  LM={};var L=store.live;if(!L.on||!L.items.length)return LM;
+  var idx={};all().forEach(function(x){idx[nrm(x.n)]=x});
+  L.items.forEach(function(it){
+    var x=idx[cleanName(it.name)];if(!x)return;
+    var age=ageDays(it.d);if(age>LIVE_DAYS)return;
+    var e=LM[x.n]||(LM[x.n]={x:x,n:0,age:99,best:null,near:false});
+    e.n++;
+    var nr=provs(it.loc).indexOf(L.prov)>=0;
+    if(!e.best||(nr&&!e.near)||(nr===e.near&&age<e.age)){e.best=it;e.age=age;e.near=nr}});
+  return LM}
+
+function liveRefresh(manual){
+  var L=store.live;if(!L.on||liveBusy)return;
+  if(navigator.onLine===false){if(manual){L.err='Geen internetverbinding.';rerenderLive()}return}
+  var t0=Date.now();
+  if(!manual&&(t0-L.ts<18e5||t0-L.tried<3e5))return;
+  liveBusy=true;L.tried=t0;
+  var st=$('#livestatus');if(st)st.textContent='Bezig met ophalen\u2026';
+  var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},15000);
+  fetch(L.proxy||DEFAULT_PROXY||FEED,{signal:ctl?ctl.signal:undefined,cache:'no-store'})
+  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})
+  .then(function(t){
+    var items=parseAny(t);
+    if(!items||!items.length)throw new Error('geen meldingen herkend');
+    L.items=items.slice(0,400);L.ts=Date.now();L.err='';L.src='feed';save()})
+  .catch(function(e){
+    L.err='Ophalen mislukt ('+(e&&e.message?e.message:'fout')+'). '+((L.proxy||DEFAULT_PROXY)?'Controleer het proxy-adres (en of die CORS toestaat).':'De browser blokkeert dit waarschijnlijk (CORS): stel in Beheer een proxy in of plak de tekst van de feed.');save()})
+  .then(function(){clearTimeout(tm);liveBusy=false;LM=null;rerenderLive()})}
+
+function rerenderLive(){
+  var st=$('#livestatus');if(st)st.innerHTML=statusHtml();
+  if(V.tab==='soorten'&&$('#livecard')){$('#livecard').innerHTML=liveCardInner();$('#list').innerHTML=listHtml();$('#hdr').innerHTML=hdrHtml()}}
+
+function statusHtml(){
+  var L=store.live;
+  if(L.err)return '<span style="color:var(--red)">'+esc(L.err)+'</span>';
+  if(!L.ts)return 'Nog niet opgehaald.';
+  var n=Object.keys(liveMap()).length;
+  return 'Bijgewerkt '+whenTxt(L.ts)+' ('+(L.src==='paste'?'geplakt':'feed')+'): '+L.items.length+' meldingen, daarvan '+n+' soorten uit jouw lijst in de laatste '+LIVE_DAYS+' dagen.'}
+
+function liveCardInner(){
+  var L=store.live;if(!L.on)return '';
+  var lm=liveMap(),s=seen();
+  var list=Object.keys(lm).map(function(k){return lm[k]}).filter(function(e){return !s[e.x.n]||V.keep[e.x.n]});
+  list.sort(function(a,b){return (a.near?0:1)-(b.near?0:1)||a.age-b.age||b.x.z-a.x.z||a.x.n.localeCompare(b.x.n,'nl')});
+  var h='<div class="row2"><b>Nu gezien</b><span class="sub" style="flex:1 1 auto">'+(L.ts?'bijgewerkt '+whenTxt(L.ts):'nog niet opgehaald')+' \u00b7 bron <a href="https://waarneming.nl/" target="_blank" rel="noopener">Waarneming.nl</a></span><button type="button" class="btn sec sm" data-act="liverefresh">\u21bb Ververs</button></div>';
+  if(L.err)h+='<div class="sub" style="color:var(--red)">'+esc(L.err)+'</div>';
+  if(!L.items.length){
+    if(!L.err)h+='<div class="sub">Nog geen live-waarnemingen. Stel dit in via Beheer.</div>'}
+  else if(!list.length)h+='<div class="sub">Geen nieuwe soorten voor je lijst in de recente zeldzaamheden van de laatste '+LIVE_DAYS+' dagen.</div>';
+  else{
+    h+='<div class="sub">'+list.length+' nieuwe soorten voor je lijst, gezien in de laatste '+LIVE_DAYS+' dagen (alleen zeldzaamheden). Dichtbij ('+esc(PROV[L.prov]||L.prov)+') staat bovenaan.</div><ul class="l">'+list.slice(0,6).map(function(e){return row(e.x,true)}).join('')+'</ul>';
+    if(list.length>6)h+='<button type="button" class="btn sec sm" data-act="liveall">Toon alle '+list.length+' in de lijst</button>'}
+  return h}
+
+function liveSettingsHtml(){
+  var L=store.live;
+  var po=Object.keys(PROV).map(function(k){return '<option value="'+k+'"'+(L.prov===k?' selected':'')+'>'+PROV[k]+'</option>'}).join('');
+  return '<div class="card"><h2 style="margin-top:0">Live-waarnemingen</h2>'+
+  '<p class="sub">Haalt de recente zeldzaamheden van Waarneming.nl op. Soorten die nu worden gezien en nog niet in je lijst staan, komen bovenaan met een link naar de melding. Let op: dit zijn alleen (zeer) zeldzame soorten, niet alle waarnemingen. Alleen voor persoonlijk, niet-commercieel gebruik. Bron: <a href="https://waarneming.nl/" target="_blank" rel="noopener">Waarneming.nl</a>, Stichting Observation International en lokale partners.</p>'+
+  '<label class="row2"><input type="checkbox" data-act="liveon"'+(L.on?' checked':'')+'> Live-waarnemingen aan</label>'+
+  '<div class="row2 f"><label>Mijn provincie <select data-act="liveprov">'+po+'</select></label></div>'+
+  '<div class="row2 f"><input type="url" data-act="liveproxy" placeholder="'+(DEFAULT_PROXY?'Standaard ingebouwd (leeg laten)':'Proxy-adres (optioneel)')+'" value="'+esc(L.proxy)+'" aria-label="Proxy-adres" style="flex:1 1 100%"></div>'+
+  '<div class="sub">'+(DEFAULT_PROXY?'Je eigen proxy is standaard ingebouwd; je hoeft hier niets in te vullen. Alleen invullen als je een ander adres wilt gebruiken (leeg laten = ingebouwd adres).':'Staat de browser het direct ophalen niet toe, vul dan hier het adres van je proxy in en tik daarna buiten het veld.')+'</div>'+
+  '<div class="row2"><button type="button" class="btn" data-act="liverefresh">Nu verversen</button></div>'+
+  '<div class="sub" id="livestatus" aria-live="polite">'+statusHtml()+'</div>'+
+  '<details style="margin-top:8px"><summary class="sub">Handmatig plakken (zonder proxy)</summary><p class="sub">Open het feed-adres in je browser, selecteer alles, kopieer en plak het hier.</p><textarea id="livepaste" rows="5" style="width:100%" aria-label="Geplakte tekst"></textarea><div class="row2"><button type="button" class="btn sec" data-act="livepaste">Verwerk geplakte tekst</button></div></details></div>'}
+
+function filtered(){
+  var s=seen(),m=V.month,q=V.q.trim().toLowerCase(),lm=liveMap(),lo=V.liveOnly&&store.live.on,la=(m===-1||m===NM)&&store.live.on;
+  var r=all().filter(function(x){
+    if(lo&&!lm[x.n])return false;
+    if(!lo&&m>=0&&x.m[m]===0&&!(la&&lm[x.n]))return false;
+    if(V.only&&s[x.n]&&!V.keep[x.n])return false;
+    if(V.short&&win(x.m)>4)return false;
+    if(V.gr&&x.g!==V.gr)return false;
+    if(V.hab&&x.h.indexOf(V.hab)<0)return false;
+    if(V.rar==='12'&&x.z>2)return false;
+    if(V.rar==='34'&&x.z<3)return false;
+    if(q&&x.n.toLowerCase().indexOf(q)<0)return false;
+    return true});
+  r.sort(function(a,b){
+    if(V.sort==='naam')return a.n.localeCompare(b.n,'nl');
+    if(V.sort==='zeld')return b.z-a.z||win(a.m)-win(b.m)||a.n.localeCompare(b.n,'nl');
+    var sa=s[a.n]?1:0,sb=s[b.n]?1:0,ra=a.z>=3?1:0,rb=b.z>=3?1:0,ka=2,kb=2;
+    if(la||lo){ka=lm[a.n]?(lm[a.n].near?0:1):2;kb=lm[b.n]?(lm[b.n].near?0:1):2}
+    if(sa!==sb)return sa-sb;
+    if(ka!==kb)return ka-kb;
+    if(ka<2)return lm[a.n].age-lm[b.n].age||b.z-a.z||a.n.localeCompare(b.n,'nl');
+    return ra-rb||win(a.m)-win(b.m)||(m>=0?b.m[m]-a.m[m]:0)||b.z-a.z||a.n.localeCompare(b.n,'nl')});
+  return r}
+
+function row(x,fl){
+  var s=seen()[x.n],m=V.month,w=win(x.m),v=m>=0?x.m[m]:best(x.m);
+  var t=[];
+  if(s&&V.keep[x.n])t.push('<span class="tag k">Gezien ✓ · vink uit om te herstellen</span>');
+  if(m>=0){
+    if(x.z>=3&&v>0)t.push('<span class="tag o">'+RARN[x.z]+' · gericht zoeken</span>');
+    else if(v>0)t.push(v===2?'<span class="tag g">Goed te vinden</span>':'<span class="tag o">Lastig / weinig</span>');
+    if(x.m[(m+11)%12]===0&&v>0)t.push('<span class="tag b">Net aangekomen</span>');
+    if(x.m[(m+1)%12]===0&&v>0)t.push('<span class="tag r">Laatste kans</span>')
+  }else if(x.z>=3)t.push('<span class="tag">'+RARN[x.z]+'</span>');
+  if(w<=4&&x.z<3)t.push('<span class="tag b">Kort venster · '+w+' mnd</span>');
+  if(x.o)t.push('<span class="tag">Ondersoort of split · telt niet overal mee</span>');
+  var le=liveMap()[x.n];
+  if(le&&(fl||V.liveOnly||V.month===-1||V.month===NM)){
+    var lb=le.best,lt=[];
+    lt.push('<span class="tag live">Nu gezien · '+ageTxt(le.age)+'</span>');
+    if(le.near)lt.push('<span class="tag near">In '+esc(PROV[store.live.prov]||store.live.prov)+'</span>');
+    lt.push('<a class="tag" href="'+esc(lb.link||'https://waarneming.nl/')+'" target="_blank" rel="noopener">'+esc(lb.loc?lb.loc+' · ':'')+'bekijk waarneming ↗</a>');
+    if(le.n>1)lt.push('<span class="tag">'+le.n+' meldingen</span>');
+    t=lt.concat(t)}
+  var yr='';for(var i=0;i<12;i++)yr+='<span class="a'+x.m[i]+(i===m?' cur':'')+'" title="'+M[i]+'"></span>';
+  var det='';
+  if(V.open===x.n){
+    det='<div class="det"><div><b>Beste maanden:</b> '+ranges(x.m,function(v){return v===2})+' &nbsp; <b>Mogelijk:</b> '+ranges(x.m,function(v){return v>0})+'</div>'+
+    '<div><b>Groep:</b> '+esc(GR[x.g]||x.g)+' &nbsp; <b>Habitat:</b> '+esc(x.h.map(function(h){return HABN[h]||h}).join(', '))+' &nbsp; <b>Zeldzaamheid:</b> '+RARN[x.z]+'</div>'+
+    '<div><a href="https://nl.wikipedia.org/wiki/Special:Search?search='+encodeURIComponent(x.n+' vogel')+'" target="_blank" rel="noopener">Opzoeken op Wikipedia</a></div>'+
+    (s?'<div class="f"><label>Datum <input type="date" data-act="date" value="'+esc(s.d)+'"></label><label>Plek <input type="text" data-act="place" value="'+esc(s.p||'')+'" placeholder="bijv. Maashorst"></label></div>':'<div class="sub" style="margin-top:6px">Vink de soort af zodra je hem gezien hebt; dan kun je datum en plek vastleggen.</div>')+
+    (x.c?'<div class="f"><button type="button" class="btn dng" data-act="delcustom">Eigen soort verwijderen</button></div>':'')+'</div>'}
+  return '<li class="r'+(s?' seen':'')+'" data-n="'+esc(x.n)+'"><label class="ck"><input type="checkbox" data-act="seen"'+(s?' checked':'')+' aria-label="Gezien: '+esc(x.n)+'"></label>'+
+   '<button type="button" class="nm" data-act="open"><b>'+esc(x.n)+'</b><small>'+esc(GR[x.g]||x.g)+' · '+esc(x.h.join(', '))+'</small></button><div class="yr">'+yr+'</div>'+
+   '<div class="tg">'+t.join('')+'</div>'+det+'</li>'}
+
+function listHtml(){
+  var r=filtered(),m=V.month;
+  var head='<div class="sub" aria-live="polite">'+r.length+' soorten '+(m>=0?'in '+MF[m]:'in het hele jaar')+(V.only?' (nog niet gezien)':'')+'</div>';
+  return head+(r.length?'<ul class="l">'+r.map(function(x){return row(x)}).join('')+'</ul>':'<div class="empty">Geen soorten met deze filters.</div>')}
+
+function monthChips(withAll){
+  var h='<div class="ms" role="group" aria-label="Kies een maand">';
+  if(withAll)h+='<button type="button" data-act="month" data-v="-1" aria-pressed="'+(V.month===-1)+'">Alle</button>';
+  M.forEach(function(n,i){h+='<button type="button" data-act="month" data-v="'+i+'" class="'+(year===NY&&i===NM?'now':'')+'" aria-pressed="'+(V.month===i)+'">'+n+'</button>'});
+  return h+'</div>'}
+
+function viewSoorten(){
+  var o='<option value="">Alle groepen</option>'+Object.keys(GR).map(function(k){return '<option value="'+k+'"'+(V.gr===k?' selected':'')+'>'+esc(GR[k])+'</option>'}).join('');
+  var hb='<option value="">Alle habitats</option>'+HAB.map(function(k){return '<option value="'+k+'"'+(V.hab===k?' selected':'')+'>'+esc(HABN[k])+'</option>'}).join('');
+  var rr=[['0','Alle zeldzaamheid'],['12','Algemeen & schaars'],['34','Zeldzaam & dwaalgasten']].map(function(a){return '<option value="'+a[0]+'"'+(V.rar===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('');
+  var so=[['urg','Sorteer: urgentie'],['naam','Sorteer: naam'],['zeld','Sorteer: zeldzaamheid']].map(function(a){return '<option value="'+a[0]+'"'+(V.sort===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('');
+  return (store.live.on?'<div class="card" id="livecard">'+liveCardInner()+'</div>':'')+'<div class="card">'+monthChips(true)+
+  '<div class="flt"><input type="search" id="q" placeholder="Zoek soort…" value="'+esc(V.q)+'" aria-label="Zoek soort">'+
+  '<select data-act="gr" aria-label="Groep">'+o+'</select><select data-act="hab" aria-label="Habitat">'+hb+'</select><select data-act="rar" aria-label="Zeldzaamheid">'+rr+'</select><select data-act="sort" aria-label="Sortering">'+so+'</select>'+
+  '<label><input type="checkbox" data-act="only"'+(V.only?' checked':'')+'> Alleen nog niet gezien</label>'+
+  (store.live.on?'<label><input type="checkbox" data-act="liveonly"'+(V.liveOnly?' checked':'')+'> Alleen nu gezien (live)</label>':'')+
+  '<label><input type="checkbox" data-act="short"'+(V.short?' checked':'')+'> Alleen kort venster (≤ 4 maanden)</label></div>'+
+  '<p class="legend leg">Balkjes = jan t/m dec<i style="background:var(--c2)"></i>goed te vinden<i style="background:var(--c1)"></i>lastig of zeldzaam<i style="background:var(--c0)"></i>(vrijwel) afwezig. Omlijnd = gekozen maand.</p></div>'+
+  '<div class="card" id="list">'+listHtml()+'</div>'}
+
+function viewLijst(){
+  var s=seen(),items=all().filter(function(x){return s[x.n]}).sort(function(a,b){return (s[b.n].d||'').localeCompare(s[a.n].d||'')||a.n.localeCompare(b.n,'nl')});
+  if(!items.length)return '<div class="card empty">Nog geen soorten afgevinkt. Ga naar “Soorten” en vink af wat je ziet.</div>';
+  return '<div class="card"><div class="row2"><b>'+items.length+' soorten gezien in '+year+'</b><button type="button" class="btn sec" data-act="csv">Download CSV</button></div><table><tr><th>#</th><th>Soort</th><th>Datum</th><th>Plek</th><th></th></tr>'+
+  items.map(function(x,i){return '<tr data-n="'+esc(x.n)+'"><td>'+(items.length-i)+'</td><td>'+esc(x.n)+'</td><td><input type="date" data-act="date" value="'+esc(s[x.n].d)+'" aria-label="Datum '+esc(x.n)+'"></td><td><input type="text" data-act="place" value="'+esc(s[x.n].p||'')+'" aria-label="Plek '+esc(x.n)+'"></td><td><button type="button" class="btn dng sm" data-act="unsee" aria-label="Verwijder '+esc(x.n)+' uit gezien">Wis</button></td></tr>'}).join('')+'</table></div>'}
+
+function viewPlanner(){
+  var s=seen(),A=all(),h='',mx=1,av=[],un=[],sh=[];
+  for(var i=0;i<12;i++){var a=0,u=0,k=0;A.forEach(function(x){if(x.m[i]>0){a++;if(!s[x.n]){u++;if(win(x.m)<=4&&x.z<3)k++}}});av.push(a);un.push(u);sh.push(k);if(a>mx)mx=a}
+  h+='<div class="card"><h2 style="margin-top:0">Aanbod per maand</h2><div class="sub">Oranje = soorten die in die maand mogelijk zijn; groen = daarvan nog niet gezien. Tik op een maand om de lijst te openen. Rechts: aantal nog niet geziene soorten met een kort venster.</div>';
+  for(var j=0;j<12;j++){h+='<div class="row"><button type="button" data-act="goto" data-v="'+j+'">'+M[j]+'</button><div class="b"><i style="width:'+(av[j]/mx*100)+'%"></i><i class="u" style="width:'+(un[j]/mx*100)+'%"></i></div><span>'+un[j]+' open · '+sh[j]+' kort</span></div>'}
+  h+='</div>';
+  var sm=startM(),crit=[];
+  A.forEach(function(x){if(s[x.n]||x.z>=4)return;var left=0;for(var i=sm;i<12;i++)if(x.m[i]>0)left++;if(left<=2)crit.push({x:x,left:left})});
+  crit.sort(function(a,b){return a.left-b.left||b.x.z-a.x.z||a.x.n.localeCompare(b.x.n,'nl')});
+  h+='<div class="card"><h2 style="margin-top:0">Nu of nooit dit jaar</h2><div class="sub">Nog niet geziene soorten met hooguit 2 mogelijke maanden over'+(year===NY?' (vanaf deze maand)':'')+'. Dwaalgasten staan hier niet in.</div>';
+  if(!crit.length)h+='<div class="empty">Niets kritiek.</div>';else h+='<ul class="l">'+crit.slice(0,60).map(function(c){return '<li class="r" data-n="'+esc(c.x.n)+'"><label class="ck"><input type="checkbox" data-act="seen" aria-label="Gezien: '+esc(c.x.n)+'"></label><div class="nm"><b>'+esc(c.x.n)+'</b><small>nog mogelijk in: '+ranges(c.x.m.map(function(v,i){return i>=sm?v:0}),function(v){return v>0})+' · '+RARN[c.x.z]+'</small></div></li>'}).join('')+'</ul>'+(crit.length>60?'<div class="sub">+ '+(crit.length-60)+' meer</div>':'');
+  h+='</div>';
+  var per=[0,0,0,0,0,0,0,0,0,0,0,0];Object.keys(s).forEach(function(k){var d=s[k].d||'';var mm=parseInt(d.slice(5,7),10)-1;if(mm>=0&&mm<12)per[mm]++});
+  var cum=0,tgt=store.goal/12,mp=Math.max(tgt,1);per.forEach(function(v){if(v>mp)mp=v});
+  h+='<div class="card"><h2 style="margin-top:0">Gezien per maand</h2><div class="sub">Balk = nieuwe soorten in die maand, gemeten aan je datum; streepje = gemiddeld doel ('+Math.round(tgt)+' per maand).</div>';
+  per.forEach(function(v,i){cum+=v;h+='<div class="row"><span>'+M[i]+'</span><div class="b"><i class="u" style="width:'+(v/mp*100)+'%"></i><i style="width:2px;left:'+(tgt/mp*100)+'%;background:var(--fg)"></i></div><span>+'+v+' · totaal '+cum+'</span></div>'});
+  return h+'</div>'}
+
+function viewBeheer(){
+  var yrs='';for(var y=NY-1;y<=NY+2;y++)yrs+='<option value="'+y+'"'+(y===year?' selected':'')+'>'+y+'</option>';
+  var gs=Object.keys(GR).map(function(k){return '<option value="'+k+'"'+(NS.g===k?' selected':'')+'>'+esc(GR[k])+'</option>'}).join('');
+  var hs=HAB.map(function(k){return '<option value="'+k+'"'+(NS.h===k?' selected':'')+'>'+esc(HABN[k])+'</option>'}).join('');
+  var mb=NS.m.map(function(v,i){return '<button type="button" class="a'+v+'" data-act="nsm" data-v="'+i+'" aria-label="'+M[i]+' niveau '+v+'">'+M[i]+'</button>'}).join('');
+  return '<div class="card"><h2 style="margin-top:0">Jaar en doel</h2><div class="row2 f"><label>Jaar <select data-act="year">'+yrs+'</select></label><label>Doel <input type="number" min="1" max="999" value="'+store.goal+'" data-act="goal" style="width:80px"></label></div></div>'+
+  '<div class="card"><h2 style="margin-top:0">Fout gemarkeerd?</h2><p class="sub">Direct na het afvinken verschijnt onderin “Ongedaan maken”. Later zet je een soort terug door het vakje in “Soorten” uit te vinken (zet ‘Alleen nog niet gezien’ uit) of via “Wis” in “Mijn lijst”.</p></div>'+
+  '<div class="card"><h2 style="margin-top:0">Soort toevoegen</h2><div class="sub">Mis je een soort? Voeg hem toe en tik de maanden aan: grijs = afwezig, oranje = lastig, groen = goed.</div><div class="row2 f"><input type="text" id="nsn" placeholder="Naam" value="'+esc(NS.n)+'" aria-label="Naam"><select data-act="nsg" aria-label="Groep">'+gs+'</select><select data-act="nsh" aria-label="Habitat">'+hs+'</select><select data-act="nsz" aria-label="Zeldzaamheid">'+[1,2,3,4].map(function(z){return '<option value="'+z+'"'+(NS.z===z?' selected':'')+'>'+RARN[z]+'</option>'}).join('')+'</select></div><div class="mb">'+mb+'</div><div class="row2"><button type="button" class="btn" data-act="addsp">Toevoegen</button><span class="sub" id="nsmsg" aria-live="polite"></span></div></div>'+
+  liveSettingsHtml()+
+  '<div class="card"><h2 style="margin-top:0">Back-up</h2><div class="row2"><button type="button" class="btn sec" data-act="csv">Download CSV (dit jaar)</button><button type="button" class="btn sec" data-act="json">Download back-up (JSON)</button><label class="btn sec" style="display:inline-block">Back-up laden<input type="file" accept="application/json" data-act="import" hidden></label></div><div class="row2"><button type="button" class="btn dng" data-act="reset">Alle waarnemingen van '+year+' wissen</button></div>'+
+  '<p class="sub">Gegevens staan alleen op dit toestel, in deze app of browser. Maak af en toe een back-up; op de iPhone kun je die delen naar Bestanden of OneDrive.</p></div>'+
+  '<div class="card"><h2 style="margin-top:0">Over de data</h2><p class="sub">De lijst bevat '+all().length+' soorten: '+all().filter(function(x){return x.z<=3}).length+' die je in een gewoon jaar kunt verwachten (algemeen tot zeldzaam) en '+all().filter(function(x){return x.z>=4}).length+' dwaalgasten. Exoten (verwilderde soorten van niet-wilde herkomst, zoals Nijlgans, Fazant en de parkieten) staan er niet in en tellen niet mee. De soorten komen overeen met de waarneming.nl-export en de Nederlandse namen volgen de lijst van de CSNA/CDNA. Die lijst is nog niet volledig vergeleken. De maanden en de zeldzaamheid zijn een schatting uit algemene kennis en nog niet gevalideerd: controleer ze met waarneming.nl, SOVON of eBird. Zeldzame soorten en dwaalgasten staan nooit als “goed te vinden”, alleen als “gericht zoeken”. Ondersoorten of splits (bijv. Witbuikrotgans) zijn gemarkeerd, omdat niet elke soortenlijst ze meetelt.</p></div>'}
+
+function hdrHtml(){
+  var n=counts(),g=store.goal,left=year===NY?12-NM:12,need=Math.max(0,g-n);
+  var cur=V.month>=0?V.month:(year===NY?NM:0);
+  var nowAvail=all().filter(function(x){return x.m[cur]>0&&x.z<=3&&!seen()[x.n]}).length;
+  return '<header><div class="top"><div><h1>Mijn '+g+' soorten in Nederland · '+year+'</h1><div class="sub">Zoek per maand welke soorten nu goed te vinden zijn, en welke maar kort.</div></div><div class="big" aria-live="polite">'+n+' / '+g+'</div></div>'+
+  '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+g+'" aria-valuenow="'+n+'"><i style="width:'+Math.min(100,n/g*100)+'%"></i></div>'+
+  '<div class="stats"><span>Nog nodig: <b>'+need+'</b></span><span>Gemiddeld per resterende maand: <b>'+(need?Math.ceil(need/left):0)+'</b> ('+left+' mnd)</span><span>In '+M[cur]+' realistisch nog te zien: <b>'+nowAvail+'</b> (zonder dwaalgasten)</span></div></header>'}
+function render(){
+  var tabs=[['soorten','Soorten'],['lijst','Mijn lijst'],['planner','Planner'],['beheer','Beheer']];
+  $('#app').innerHTML='<div id="hdr">'+hdrHtml()+'</div>'+
+  '<nav aria-label="Weergave">'+tabs.map(function(t){return '<button type="button" data-act="tab" data-v="'+t[0]+'" aria-pressed="'+(V.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</nav>'+
+  (V.tab==='soorten'?viewSoorten():V.tab==='lijst'?viewLijst():V.tab==='planner'?viewPlanner():viewBeheer())+
+  '<p class="sub" style="text-align:center;margin:14px 0">Versie 10 · live-waarnemingen ingebouwd</p>'}
+function refreshSeen(){
+  if(V.tab==='soorten'&&$('#list')){$('#hdr').innerHTML=hdrHtml();if($('#livecard'))$('#livecard').innerHTML=liveCardInner();$('#list').innerHTML=listHtml()}else render()}
+var tt;
+function toast(msg,undo){var t=$('#toast');t.innerHTML='';var s=document.createElement('span');s.textContent=msg;t.appendChild(s);
+  if(undo){var b=document.createElement('button');b.type='button';b.textContent='Ongedaan maken';b.onclick=function(){undo();t.style.display='none'};t.appendChild(b)}
+  t.style.display='flex';clearTimeout(tt);tt=setTimeout(function(){t.style.display='none'},8000)}
+
+function $(s){return document.querySelector(s)}
+function dl(name,text,type){
+  try{var f=new File([text],name,{type:type});if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){});return}}catch(e){}
+  var b=new Blob([text],{type:type});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function csv(){var s=seen();var rows=['Soort;Groep;Datum;Plek'];all().filter(function(x){return s[x.n]}).sort(function(a,b){return (s[a.n].d||'').localeCompare(s[b.n].d||'')}).forEach(function(x){rows.push([x.n,GR[x.g]||x.g,s[x.n].d||'',(s[x.n].p||'').replace(/;/g,',')].join(';'))});dl('vogels-'+year+'.csv','\ufeff'+rows.join('\n'),'text/csv')}
+
+var app=$('#app');
+app.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t)return;var a=t.dataset.act,li=t.closest('[data-n]');
+  if(a==='tab'){V.tab=t.dataset.v;V.keep={};render()}
+  else if(a==='month'){V.month=+t.dataset.v;V.keep={};render()}
+  else if(a==='goto'){V.month=+t.dataset.v;V.tab='soorten';V.keep={};render();window.scrollTo(0,0)}
+  else if(a==='open'){V.open=V.open===li.dataset.n?null:li.dataset.n;render()}
+  else if(a==='csv')csv();
+  else if(a==='liverefresh'){t.textContent='Bezig…';liveRefresh(true)}
+  else if(a==='liveall'){V.liveOnly=true;V.only=true;V.keep={};render()}
+  else if(a==='livepaste'){var pv=($('#livepaste')||{}).value||'',L2=store.live,its=parseAny(pv);
+    if(!its||!its.length){L2.err='Geen meldingen herkend in de geplakte tekst.'}else{L2.items=its.slice(0,400);L2.ts=Date.now();L2.err='';L2.src='paste'}
+    LM=null;save();render()}
+  else if(a==='json')dl('vogels300-backup.json',JSON.stringify(store),'application/json');
+  else if(a==='unsee'){var nm2=li.dataset.n,prev2=seen()[nm2];delete seen()[nm2];save();render();toast(nm2+' gewist uit je lijst',function(){seen()[nm2]=prev2;save();render()})}
+  else if(a==='nsm'){var i=+t.dataset.v;NS.m[i]=(NS.m[i]+1)%3;NS.n=($('#nsn')||{}).value||NS.n;render()}
+  else if(a==='addsp'){var n=($('#nsn').value||'').trim(),msg=$('#nsmsg');NS.n=n;
+    if(!n){msg.textContent='Vul een naam in.';return}
+    if(all().some(function(x){return x.n.toLowerCase()===n.toLowerCase()})){msg.textContent='Deze soort staat al in de lijst.';return}
+    if(win(NS.m)===0){msg.textContent='Kies minimaal één maand.';return}
+    LM=null;store.custom.push({n:n,g:NS.g,h:[NS.h],z:NS.z,m:NS.m.slice(),c:true});save();NS={n:'',g:NS.g,h:NS.h,z:NS.z,m:[0,0,0,0,0,0,0,0,0,0,0,0]};render();$('#nsmsg').textContent='Toegevoegd.'}
+  else if(a==='delcustom'){var nm=li.dataset.n;LM=null;store.custom=store.custom.filter(function(x){return x.n!==nm});Object.keys(store.years).forEach(function(y){delete store.years[y][nm]});V.open=null;save();render()}
+  else if(a==='reset'){if(confirm('Alle waarnemingen van '+year+' wissen?')){store.years[year]={};save();render()}}
+});
+app.addEventListener('change',function(e){
+  var t=e.target.closest('[data-act]');if(!t)return;var a=t.dataset.act,li=t.closest('[data-n]'),n=li&&li.dataset.n;
+  if(a==='seen'){var s=seen(),prev=s[n]?{d:s[n].d,p:s[n].p}:null;
+    if(t.checked){s[n]={d:defDate(),p:''};V.keep[n]=1;save();refreshSeen();toast(n+' gemarkeerd als gezien',function(){delete seen()[n];save();refreshSeen()})}
+    else{delete s[n];save();refreshSeen();toast(n+' niet meer gezien',function(){seen()[n]=prev||{d:defDate(),p:''};V.keep[n]=1;save();refreshSeen()})}}
+  else if(a==='date'){var s2=seen();if(s2[n]){s2[n].d=t.value;save();if(V.tab==='planner')render()}}
+  else if(a==='place'){var s3=seen();if(s3[n]){s3[n].p=t.value;save()}}
+  else if(a==='gr'){V.gr=t.value;V.keep={};render()}
+  else if(a==='hab'){V.hab=t.value;V.keep={};render()}
+  else if(a==='rar'){V.rar=t.value;V.keep={};render()}
+  else if(a==='sort'){V.sort=t.value;V.keep={};render()}
+  else if(a==='only'){V.only=t.checked;V.keep={};render()}
+  else if(a==='short'){V.short=t.checked;V.keep={};render()}
+  else if(a==='year'){year=+t.value;store.year=year;V.month=(year===NY?NM:0);V.keep={};save();render()}
+  else if(a==='goal'){var g=Math.max(1,Math.min(999,parseInt(t.value,10)||300));store.goal=g;save();render()}
+  else if(a==='nsg'){NS.g=t.value}
+  else if(a==='nsh'){NS.h=t.value}
+  else if(a==='nsz'){NS.z=+t.value}
+  else if(a==='liveonly'){V.liveOnly=t.checked;V.keep={};render()}
+  else if(a==='liveon'){store.live.on=t.checked;LM=null;save();render();if(t.checked)liveRefresh(true)}
+  else if(a==='liveprov'){store.live.prov=t.value;LM=null;save();render()}
+  else if(a==='liveproxy'){var u=t.value.trim();if(u&&!/^https?:\/\//i.test(u)){store.live.err='Een proxy-adres moet beginnen met https://';save();rerenderLive();return}
+    store.live.proxy=u;store.live.err='';store.live.tried=0;save();liveRefresh(true)}
+  else if(a==='import'){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d&&d.years){store=d;ensure();LM=null;save();render()}else alert('Geen geldige back-up.')}catch(er){alert('Bestand kon niet worden gelezen.')}};r.readAsText(f)}
+});
+app.addEventListener('input',function(e){
+  if(e.target.id==='q'){V.q=e.target.value;var l=$('#list');if(l)l.innerHTML=listHtml()}
+});
+/* zwevende knop: terug naar boven */
+(function(){var b=$('#top'),tick=false;
+  function upd(){tick=false;b.classList.toggle('on',(window.pageYOffset||document.documentElement.scrollTop)>400)}
+  window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});
+  b.addEventListener('click',function(){var r=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:r?'auto':'smooth'})});
+  upd()})();
+render();
+liveRefresh(false);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)liveRefresh(false)});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  var had=!!navigator.serviceWorker.controller,rl=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!rl){rl=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){})}
+})();
+</script>
+</body>
+</html>
